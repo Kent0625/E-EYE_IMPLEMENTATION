@@ -15,6 +15,7 @@ from eeye_pipeline.detection import PupilDetection, detect_pupil, to_grayscale
 from eeye_pipeline.features import brightness_inside_pupil
 from eeye_pipeline.quality import laplacian_variance
 from eeye_pipeline.sampling import uniform_sample_indices
+from eeye_pipeline.visualization import draw_detection_overlay
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,14 @@ def prepare_lpw_instance(
         image_size=image_size,
     )
     np.save(tensor_path, tensor)
+    preview_dir = instance_dir / "preview_frames"
+    preview_video_path = instance_dir / "detection_preview.mp4"
+    _write_lpw_detection_preview(
+        video_path=video_path,
+        selected_records=selected_records,
+        output_dir=preview_dir,
+        video_path_out=preview_video_path,
+    )
 
     diameters = np.array(
         [record.detection.diameter_px for record in selected_records],
@@ -331,6 +340,62 @@ def _write_selected_frames_tensor(
         video.release()
 
     return np.stack(tensors, axis=0)
+
+
+def _write_lpw_detection_preview(
+    *,
+    video_path: Path,
+    selected_records: list[LpwFrameRecord],
+    output_dir: Path,
+    video_path_out: Path,
+    fps: int = 5,
+) -> list[Path]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    video_path_out.parent.mkdir(parents=True, exist_ok=True)
+    preview_paths: list[Path] = []
+    video = cv2.VideoCapture(str(video_path))
+    if not video.isOpened():
+        raise ValueError(f"Could not open LPW video: {video_path}")
+
+    writer: cv2.VideoWriter | None = None
+    try:
+        for output_index, record in enumerate(selected_records, start=1):
+            video.set(cv2.CAP_PROP_POS_FRAMES, record.frame_index)
+            ret, frame = video.read()
+            if not ret:
+                raise ValueError(
+                    f"Could not read selected LPW frame {record.frame_index}: {video_path}"
+                )
+            annotated = draw_detection_overlay(
+                frame=frame,
+                sample_position=output_index,
+                total_samples=len(selected_records),
+                center_x=record.detection.center_x,
+                center_y=record.detection.center_y,
+                radius=record.detection.radius,
+                pupil_diameter_px=record.detection.diameter_px,
+                brightness=record.brightness,
+            )
+            output_path = output_dir / f"preview_{output_index:04d}.png"
+            cv2.imwrite(str(output_path), annotated)
+            preview_paths.append(output_path)
+
+            if writer is None:
+                height, width = annotated.shape[:2]
+                writer = cv2.VideoWriter(
+                    str(video_path_out),
+                    cv2.VideoWriter_fourcc(*"mp4v"),
+                    float(fps),
+                    (width, height),
+                )
+                if not writer.isOpened():
+                    raise RuntimeError(f"Could not open video writer: {video_path_out}")
+            writer.write(annotated)
+    finally:
+        video.release()
+        if writer is not None:
+            writer.release()
+    return preview_paths
 
 
 def _write_lpw_index(path: Path, results: list[LpwTransferResult]) -> None:

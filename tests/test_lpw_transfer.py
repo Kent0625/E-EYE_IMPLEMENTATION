@@ -73,6 +73,7 @@ def test_prepare_lpw_instance_creates_unlabeled_transfer_outputs(tmp_path):
     metadata = json.loads(result.metadata_path.read_text(encoding="utf-8"))
     tensor = np.load(result.tensor_path)
     frame_files = sorted((result.instance_dir / "frames").glob("frame*.png"))
+    preview_files = sorted((result.instance_dir / "preview_frames").glob("preview*.png"))
 
     assert result.instance_dir.name == "instance_lpw_1_1"
     assert result.tensor_path.name == "tensor.npy"
@@ -88,6 +89,9 @@ def test_prepare_lpw_instance_creates_unlabeled_transfer_outputs(tmp_path):
     assert metadata["quality_status"]["valid_frame_count"] >= 10
     assert "selected_annotations" in metadata["lpw_annotation_fields"]
     assert not (PROHIBITED_METADATA_FIELDS & metadata.keys())
+    assert len(preview_files) == 10
+    assert (result.instance_dir / "detection_preview.mp4").exists()
+    assert (result.instance_dir / "detection_preview.mp4").stat().st_size > 0
 
 
 def test_prepare_lpw_participant_writes_index_without_refraction_fields(tmp_path):
@@ -115,6 +119,9 @@ def test_prepare_lpw_participant_writes_index_without_refraction_fields(tmp_path
     assert set(index.columns).isdisjoint(PROHIBITED_METADATA_FIELDS)
     assert (tmp_path / "processed" / "instance_lpw_1_1" / "metadata.json").exists()
     assert (tmp_path / "processed" / "instance_lpw_1_2" / "tensor.npy").exists()
+    assert (
+        tmp_path / "processed" / "instance_lpw_1_1" / "detection_preview.mp4"
+    ).exists()
 
 
 def test_prepare_lpw_transfer_cli_processes_participant_folder(tmp_path):

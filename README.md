@@ -36,6 +36,21 @@ For each video, the software performs these steps:
 7. Saves a NumPy tensor with shape `(10, 224, 224, 1)`.
 8. Saves metadata that explains what was created.
 
+## What To Expect When You Run It
+
+When the visual preview command runs, it creates an output that looks like this:
+
+![Example LPW pupil detection preview](docs/assets/lpw_preview_example.png)
+
+In this preview:
+
+- the green circle marks the detected pupil
+- the green dot marks the pupil center
+- the label shows the selected frame number
+- the label also shows pupil diameter and brightness
+
+This image is a single documentation example generated from an LPW preview frame. The raw LPW videos are not included in this GitHub repository.
+
 For LPW, the metadata contains only safe preprocessing fields such as:
 
 ```text
@@ -97,11 +112,16 @@ data/
 
 docs/plans/
     design and implementation notes
+
+docs/assets/
+    small README images only
 ```
 
 ## What Is Not Uploaded
 
 Raw videos, generated frames, `tensor.npy` files, manuscript drafts, and large dataset archives are intentionally not uploaded to GitHub.
+
+Only a small README preview image is included so readers know what the visual output should look like.
 
 This protects:
 
@@ -149,16 +169,22 @@ This creates:
 data/processed/lpw_transfer/
     instance_lpw_1_1/
         frames/
+        preview_frames/
         tensor.npy
         metadata.json
+        detection_preview.mp4
     instance_lpw_1_4/
         frames/
+        preview_frames/
         tensor.npy
         metadata.json
+        detection_preview.mp4
     instance_lpw_1_9/
         frames/
+        preview_frames/
         tensor.npy
         metadata.json
+        detection_preview.mp4
     lpw_transfer_index.csv
 ```
 
@@ -167,6 +193,8 @@ Each `tensor.npy` file is ready for the future CNN branch as:
 ```text
 (10, 224, 224, 1)
 ```
+
+Each `detection_preview.mp4` file is the easy-to-understand visual demo with a green pupil circle.
 
 ## Mock E-Eye Session For Development
 
@@ -245,6 +273,39 @@ The preview shows:
 - pupil brightness
 
 This preview is for explanation and defense. The actual machine learning input is still the saved frame sequence and tensor.
+
+## Real LPW Example Run
+
+To run the transfer-preprocessing path using real LPW participant 1 videos:
+
+```powershell
+$env:PYTHONPATH="src"
+python -m eeye_pipeline.cli prepare-lpw-transfer `
+  --participant-dir LPW/1 `
+  --output-root data/processed/lpw_transfer_real
+```
+
+This creates three LPW transfer instances:
+
+```text
+data/processed/lpw_transfer_real/
+    instance_lpw_1_1/
+    instance_lpw_1_4/
+    instance_lpw_1_9/
+    lpw_transfer_index.csv
+```
+
+Each instance contains:
+
+```text
+frames/
+preview_frames/
+tensor.npy
+metadata.json
+detection_preview.mp4
+```
+
+The green-circle preview is created automatically for each LPW instance. The README image above shows what the expected visual result looks like.
 
 ## Current Status
 

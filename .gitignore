@@ -32,6 +32,8 @@ Thumbs.db
 *.key
 *.pages
 *.png
+!docs/assets/
+!docs/assets/*.png
 wqe
 
 # Python local artifacts.
