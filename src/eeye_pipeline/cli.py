@@ -15,6 +15,7 @@ from eeye_pipeline.detection import detect_pupil, detection_to_jsonable
 from eeye_pipeline.frames import extract_frames
 from eeye_pipeline.lpw_transfer import prepare_lpw_participant
 from eeye_pipeline.pipeline import process_session
+from eeye_pipeline.visualization import create_session_preview
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -72,6 +73,13 @@ def build_parser() -> argparse.ArgumentParser:
     lpw.add_argument("--blur-threshold", type=float, default=100.0)
     lpw.add_argument("--annotation-tolerance-px", type=float, default=80.0)
     lpw.set_defaults(handler=handle_prepare_lpw_transfer)
+
+    preview = subparsers.add_parser("preview-session")
+    preview.add_argument("--session-dir", type=Path, required=True)
+    preview.add_argument("--output-dir", type=Path)
+    preview.add_argument("--video-path", type=Path)
+    preview.add_argument("--fps", type=int, default=5)
+    preview.set_defaults(handler=handle_preview_session)
     return parser
 
 
@@ -148,6 +156,20 @@ def handle_prepare_lpw_transfer(args: argparse.Namespace) -> dict[str, object]:
         "instance_ids": [result.instance_id for result in results],
         "output_root": str(args.output_root),
         "index_path": str(args.output_root / "lpw_transfer_index.csv"),
+    }
+
+
+def handle_preview_session(args: argparse.Namespace) -> dict[str, object]:
+    result = create_session_preview(
+        session_dir=args.session_dir,
+        output_dir=args.output_dir,
+        video_path=args.video_path,
+        fps=args.fps,
+    )
+    return {
+        "preview_frame_count": result.frame_count,
+        "output_dir": str(result.output_dir),
+        "video_path": str(result.video_path),
     }
 
 

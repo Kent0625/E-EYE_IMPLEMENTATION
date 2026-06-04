@@ -85,6 +85,7 @@ src/eeye_pipeline/
     metadata.py       supervised E-Eye metadata helper
     pipeline.py       E-Eye Phase 2 to Phase 8 processing
     lpw_transfer.py   LPW transfer-preprocessing pipeline
+    visualization.py  visual pupil-detection preview
     cli.py            command line interface
 
 tests/
@@ -128,7 +129,7 @@ python -m pytest -q
 Expected result:
 
 ```text
-14 passed
+16 passed
 ```
 
 ## Prepare LPW Transfer Data
@@ -214,6 +215,37 @@ python -m eeye_pipeline.cli process-session `
 
 This is the path for the final supervised E-Eye regression dataset.
 
+## Create A Visual Detection Preview
+
+If you want the simulation to look like an object-detection demo, run this after `process-session`:
+
+```powershell
+$env:PYTHONPATH="src"
+python -m eeye_pipeline.cli preview-session `
+  --session-dir data/processed/sessions/session_001
+```
+
+This creates:
+
+```text
+data/processed/sessions/session_001/
+    preview_frames/
+        preview_0001.png
+        preview_0002.png
+        ...
+    detection_preview.mp4
+```
+
+The preview shows:
+
+- a green circle around the detected pupil
+- a center dot
+- the selected frame number
+- pupil diameter in pixels
+- pupil brightness
+
+This preview is for explanation and defense. The actual machine learning input is still the saved frame sequence and tensor.
+
 ## Current Status
 
 Implemented:
@@ -227,6 +259,7 @@ Implemented:
 - metadata generation
 - CNN-ready dataset creation
 - LPW transfer-preprocessing path
+- visual detection preview frames and MP4
 
 Not implemented yet:
 

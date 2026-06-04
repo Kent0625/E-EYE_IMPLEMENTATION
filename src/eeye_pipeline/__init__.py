@@ -11,4 +11,5 @@ __all__ = [
     "pipeline",
     "quality",
     "sampling",
+    "visualization",
 ]
