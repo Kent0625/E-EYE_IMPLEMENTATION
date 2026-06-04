@@ -1,0 +1,40 @@
+# Raw datasets and generated data stay outside Git history.
+LPW/
+data/raw/
+data/external/
+data/processed/
+data/cache/
+
+# Large dataset archives and video files.
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.avi
+*.mp4
+*.mov
+*.mkv
+
+# Local temporary files.
+~$*
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Local manuscript, review, and presentation artifacts.
+*.docx
+*.pdf
+*.ods
+*.ppt
+*.pptx
+*.key
+*.pages
+*.png
+wqe
+
+# Python local artifacts.
+__pycache__/
+*.py[cod]
+.pytest_cache/
