@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Eye Hardware Simulator</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="simulator-shell">
+      <section class="scene-panel" aria-label="E-Eye 3D hardware simulator">
+        <div class="scene-frame">
+          <div class="safety-banner">Presentation Simulator Only - Not Clinical Output</div>
+          <canvas id="scene"></canvas>
+        </div>
+      </section>
+
+      <aside class="dashboard" aria-label="Simulator dashboard">
+        <header class="dashboard-header">
+          <p class="eyebrow">E-Eye</p>
+          <h1>Hardware Simulator</h1>
+        </header>
+
+        <section class="status-grid" aria-label="Simulation status">
+          <div class="metric">
+            <span class="metric-label">Working distance</span>
+            <strong id="distanceValue">12.0 cm</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Capture state</span>
+            <strong id="captureState">Ready</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Frame count</span>
+            <strong id="frameCount">0 / 10</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Pupil brightness</span>
+            <strong id="brightnessValue">42%</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Predicted sphere</span>
+            <strong id="sphereValue">-- D</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Predicted cylinder</span>
+            <strong id="cylinderValue">-- D</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Spherical equivalent</span>
+            <strong id="seValue">-- D</strong>
+          </div>
+          <div class="metric referral">
+            <span class="metric-label">Referral status</span>
+            <strong id="referralValue">Awaiting capture</strong>
+          </div>
+        </section>
+
+        <section class="controls" aria-label="Simulation controls">
+          <button id="captureButton" class="primary-button" type="button">Start Capture</button>
+
+          <label class="toggle-row" for="irToggle">
+            <input id="irToggle" type="checkbox" checked>
+            <span>IR Beam</span>
+          </label>
+
+          <label class="toggle-row" for="labelsToggle">
+            <input id="labelsToggle" type="checkbox" checked>
+            <span>Labels</span>
+          </label>
+
+          <label class="range-control" for="distanceSlider">
+            <span>Adjust Working Distance</span>
+            <input id="distanceSlider" type="range" min="8" max="20" value="12" step="0.5">
+          </label>
+
+          <button id="resetView" class="secondary-button" type="button">Reset View</button>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

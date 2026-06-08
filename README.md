@@ -243,6 +243,42 @@ python -m eeye_pipeline.cli process-session `
 
 This is the path for the final supervised E-Eye regression dataset.
 
+## Run A Low-Shot Regression Benchmark
+
+After you have a labeled E-Eye dataset with `metadata.csv` and per-instance
+`frames.npy` tensors, run the supplementary low-shot benchmark:
+
+```powershell
+$env:PYTHONPATH="src"
+python -m eeye_pipeline.cli low-shot-benchmark `
+  --dataset-root data/processed/dataset `
+  --metadata-path data/processed/dataset/metadata.csv `
+  --output-dir data/processed/low_shot_report `
+  --k-values 1 3 `
+  --repeats 20 `
+  --seed 42
+```
+
+This benchmark simulates limited labeled-data conditions by sampling `k`
+labeled support examples per refractive group: myopia, emmetropia, and
+hyperopia. It evaluates simple low-data regression baselines:
+
+- ridge regression
+- nearest-prototype regression
+
+The output files are:
+
+```text
+data/processed/low_shot_report/
+    low_shot_summary.csv
+    low_shot_trials.csv
+    low_shot_report.json
+```
+
+Use this as a supplementary feasibility benchmark only. It does not train a
+full meta-learning model, and it must not use LPW as supervised refractive-error
+data because LPW has no `sphere` or `cylinder` labels.
+
 ## Create A Visual Detection Preview
 
 If you want the simulation to look like an object-detection demo, run this after `process-session`:
@@ -321,13 +357,15 @@ Implemented:
 - CNN-ready dataset creation
 - LPW transfer-preprocessing path
 - visual detection preview frames and MP4
+- supplementary low-shot regression benchmark for labeled E-Eye tensors
 
 Not implemented yet:
 
 - MLP branch
 - CNN branch
 - late fusion model
-- training loop
+- full CNN/MLP training loop
+- full meta-learning system
 - Flask deployment
 
 Those parts come after the dataset generation pipeline is stable.

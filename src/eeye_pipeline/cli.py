@@ -14,6 +14,11 @@ from eeye_pipeline.capture import (
 from eeye_pipeline.detection import detect_pupil, detection_to_jsonable
 from eeye_pipeline.frames import extract_frames
 from eeye_pipeline.lpw_transfer import prepare_lpw_participant
+from eeye_pipeline.low_shot import (
+    load_low_shot_instances,
+    run_low_shot_benchmark,
+    write_low_shot_report,
+)
 from eeye_pipeline.pipeline import process_session
 from eeye_pipeline.visualization import create_session_preview
 
@@ -73,6 +78,16 @@ def build_parser() -> argparse.ArgumentParser:
     lpw.add_argument("--blur-threshold", type=float, default=100.0)
     lpw.add_argument("--annotation-tolerance-px", type=float, default=80.0)
     lpw.set_defaults(handler=handle_prepare_lpw_transfer)
+
+    low_shot = subparsers.add_parser("low-shot-benchmark")
+    low_shot.add_argument("--dataset-root", type=Path, required=True)
+    low_shot.add_argument("--metadata-path", type=Path)
+    low_shot.add_argument("--output-dir", type=Path, required=True)
+    low_shot.add_argument("--k-values", type=int, nargs="+", default=[1, 3])
+    low_shot.add_argument("--repeats", type=int, default=20)
+    low_shot.add_argument("--seed", type=int, default=0)
+    low_shot.add_argument("--ridge-alpha", type=float, default=1.0)
+    low_shot.set_defaults(handler=handle_low_shot_benchmark)
 
     preview = subparsers.add_parser("preview-session")
     preview.add_argument("--session-dir", type=Path, required=True)
@@ -156,6 +171,28 @@ def handle_prepare_lpw_transfer(args: argparse.Namespace) -> dict[str, object]:
         "instance_ids": [result.instance_id for result in results],
         "output_root": str(args.output_root),
         "index_path": str(args.output_root / "lpw_transfer_index.csv"),
+    }
+
+
+def handle_low_shot_benchmark(args: argparse.Namespace) -> dict[str, object]:
+    metadata_path = args.metadata_path or args.dataset_root / "metadata.csv"
+    instances = load_low_shot_instances(
+        dataset_root=args.dataset_root,
+        metadata_path=metadata_path,
+    )
+    report = run_low_shot_benchmark(
+        instances,
+        k_values=args.k_values,
+        repeats=args.repeats,
+        seed=args.seed,
+        ridge_alpha=args.ridge_alpha,
+    )
+    paths = write_low_shot_report(report, output_dir=args.output_dir)
+    return {
+        "instance_count": len(instances),
+        "k_values": args.k_values,
+        "repeats": args.repeats,
+        **paths,
     }
 
 

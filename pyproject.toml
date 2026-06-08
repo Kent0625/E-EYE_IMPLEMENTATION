@@ -11,6 +11,7 @@ dependencies = [
     "numpy<2.0",
     "opencv-python",
     "pandas",
+    "Flask>=3.0,<4.0",
 ]
 
 [tool.setuptools.packages.find]

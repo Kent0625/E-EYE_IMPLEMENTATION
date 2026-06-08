@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Eye Demo Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <main class="app-shell result-shell">
+      <section class="result-panel">
+        <div class="safety-banner">Presentation Demo Only - Not Clinical Output</div>
+
+        <header class="page-header result-header">
+          <div>
+            <p class="eyebrow">E-Eye Local Interface</p>
+            <h1>Screening Result</h1>
+          </div>
+          <a class="text-link" href="{{ url_for('index') }}">New demo</a>
+        </header>
+
+        <section class="result-grid" aria-label="Demo screening result">
+          <article class="thumbnail-panel">
+            <div class="thumbnail-placeholder" role="img" aria-label="Pupil thumbnail placeholder">
+              <span></span>
+            </div>
+            <h2>Pupil thumbnail placeholder</h2>
+            <p class="muted">Representative image area for the selected E-Eye frame.</p>
+            <p class="contract-note">{{ result.prediction.warning_message }}</p>
+          </article>
+
+          <article class="metrics-panel">
+            <div class="metric-row">
+              <span>Patient / Eye ID</span>
+              <strong>{{ result.patient_eye_id }}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Sphere prediction <em>placeholder</em></span>
+              <strong>{{ sphere_text }}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Cylinder magnitude <em>placeholder</em></span>
+              <strong>{{ cylinder_text }}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Spherical equivalent <em>placeholder</em></span>
+              <strong>{{ se_text }}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Condition label</span>
+              <strong>{{ result.prediction.condition_label }}</strong>
+            </div>
+            <div class="metric-row referral-row">
+              <span>Referral recommendation</span>
+              <strong>{{ result.prediction.referral_recommendation }}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Demo prediction flag</span>
+              <strong>{{ "Yes" if result.prediction.is_demo_prediction else "No" }}</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="status-strip" aria-label="Capture status">
+          <div>
+            <span>Capture status</span>
+            <strong>{{ result.capture_status }}</strong>
+          </div>
+          <div>
+            <span>Frame count</span>
+            <strong>{{ result.frame_count }}</strong>
+          </div>
+          <div>
+            <span>Working distance</span>
+            <strong>{{ "%.1f"|format(result.working_distance_cm) }} cm</strong>
+          </div>
+        </section>
+
+        <aside class="operator-note">
+          <p>This result is for screening only. Please refer to a licensed optometrist for confirmation.</p>
+          <p>Para sa screening lamang. Magpakonsulta sa lisensyadong optometrist para sa kumpirmasyon.</p>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>

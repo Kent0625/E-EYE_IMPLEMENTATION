@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if mode == "processing" %}
+      <meta http-equiv="refresh" content="2.2; url={{ result_url }}">
+    {% endif %}
+    <title>E-Eye Local Interface Demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="operator-panel">
+        <div class="safety-banner">Presentation Demo Only - Not Clinical Output</div>
+
+        <header class="page-header">
+          <p class="eyebrow">E-Eye Local Interface</p>
+          <h1>Screening Capture</h1>
+        </header>
+
+        {% if mode == "processing" %}
+          <section class="capture-card processing-card" aria-label="Processing screen">
+            <div class="status-mark is-processing"></div>
+            <div>
+              <h2>Processing demo capture</h2>
+              <p class="muted">Capture status: preprocessing placeholder frames for local result display.</p>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <span></span>
+            </div>
+
+            <dl class="capture-summary">
+              <div>
+                <dt>Patient / Eye ID</dt>
+                <dd>{{ patient_id }} / {{ eye_side }}</dd>
+              </div>
+              <div>
+                <dt>Frame count</dt>
+                <dd>10 / 10 selected frames</dd>
+              </div>
+              <div>
+                <dt>Working distance</dt>
+                <dd>{{ working_distance }} cm</dd>
+              </div>
+            </dl>
+          </section>
+        {% else %}
+          <form class="capture-card" action="{{ url_for('start_demo') }}" method="get">
+            <div class="status-mark"></div>
+            <div>
+              <h2>Ready for demo capture</h2>
+              <p class="muted">Local presentation mode with placeholder model output.</p>
+            </div>
+
+            <label>
+              <span>Patient ID</span>
+              <input name="patient_id" value="{{ patient_id }}" autocomplete="off">
+            </label>
+
+            <label>
+              <span>Eye side</span>
+              <select name="eye_side">
+                <option value="Right" {% if eye_side == "Right" %}selected{% endif %}>Right</option>
+                <option value="Left" {% if eye_side == "Left" %}selected{% endif %}>Left</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Working distance</span>
+              <input name="working_distance" type="number" min="8" max="20" step="0.5" value="{{ working_distance }}">
+            </label>
+
+            <button type="submit">Start demo capture</button>
+          </form>
+        {% endif %}
+
+        <aside class="operator-note">
+          <p>This result is for screening only. Please refer to a licensed optometrist for confirmation.</p>
+          <p>Para sa screening lamang. Magpakonsulta sa lisensyadong optometrist para sa kumpirmasyon.</p>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>
