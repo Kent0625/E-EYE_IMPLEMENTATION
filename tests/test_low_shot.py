@@ -38,7 +38,7 @@ def write_low_shot_fixture(root: Path) -> Path:
                 "subject_id": subject_id,
                 "sphere": sphere,
                 "cylinder": cylinder,
-                "distance": 12.0,
+                "distance_cm": 12.0,
                 "mean_pupil": 70.0 + tensor_value,
                 "var_pupil": 3.0,
                 "mean_brightness": 100.0 * tensor_value,
@@ -70,7 +70,8 @@ def test_create_feature_vector_combines_sequence_and_structured_values():
         dtype=np.float32,
     )
     row = {
-        "distance": 12.5,
+        "distance_cm": 12.5,
+        "distance": 99.0,
         "mean_pupil": 70.0,
         "var_pupil": 4.0,
         "mean_brightness": 33.0,
@@ -88,6 +89,23 @@ def test_create_feature_vector_combines_sequence_and_structured_values():
     assert features[5:].tolist() == [12.5, 70.0, 4.0, 33.0, 2.0]
 
 
+def test_create_feature_vector_keeps_legacy_distance_fallback():
+    from eeye_pipeline.low_shot import create_feature_vector
+
+    tensor = make_tensor(0.2)
+    row = {
+        "distance": 11.5,
+        "mean_pupil": 70.0,
+        "var_pupil": 4.0,
+        "mean_brightness": 33.0,
+        "var_brightness": 2.0,
+    }
+
+    features = create_feature_vector(tensor, row)
+
+    assert features[5] == 11.5
+
+
 def test_load_low_shot_instances_reads_metadata_and_tensors(tmp_path):
     from eeye_pipeline.low_shot import load_low_shot_instances
 
@@ -103,6 +121,21 @@ def test_load_low_shot_instances_reads_metadata_and_tensors(tmp_path):
     assert instances[0].subject_id == "m_a"
     assert instances[0].target.tolist() == [-2.0, -0.5]
     assert instances[0].features.shape == (10,)
+
+
+def test_load_low_shot_instances_requires_subject_id(tmp_path):
+    from eeye_pipeline.low_shot import load_low_shot_instances
+
+    metadata_path = write_low_shot_fixture(tmp_path)
+    metadata = pd.read_csv(metadata_path)
+    metadata = metadata.drop(columns=["subject_id"])
+    metadata.to_csv(metadata_path, index=False)
+
+    with pytest.raises(ValueError, match="subject_id"):
+        load_low_shot_instances(
+            dataset_root=tmp_path,
+            metadata_path=metadata_path,
+        )
 
 
 def test_sample_low_shot_split_is_balanced_and_subject_aware(tmp_path):

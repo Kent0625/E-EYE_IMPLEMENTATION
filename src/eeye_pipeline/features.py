@@ -40,7 +40,7 @@ class StructuredFeatures:
 
     def as_metadata_row(self) -> dict[str, float]:
         return {
-            "distance": self.distance,
+            "distance_cm": self.distance,
             "mean_pupil": self.mean_pupil,
             "var_pupil": self.var_pupil,
             "mean_brightness": self.mean_brightness,

@@ -18,7 +18,8 @@ The E-Eye study needs two different kinds of data work:
 
 2. **Final E-Eye supervised data**
    - This must come from the actual E-Eye device.
-   - It needs an EPR video, distance reading, and clinical autorefractor labels.
+   - It needs an EPR video, `distance_cm` reading, eye identity fields, and clinical autorefractor labels.
+   - It must include `subject_id` and `eye_side` so train/test splits can avoid subject-level leakage and separate left-eye and right-eye records.
    - These labels are the real `sphere` and `cylinder` values used for final regression training.
 
 Because LPW does not contain `sphere` or `cylinder`, this repository keeps LPW separate from the final E-Eye regression dataset.
@@ -98,8 +99,12 @@ src/eeye_pipeline/
     features.py       pupil and brightness features
     dataset.py        CNN tensor creation
     metadata.py       supervised E-Eye metadata helper
+    schema.py         metadata schema contracts for LPW, supervised E-Eye, low-shot, and model-training data
+    modeling.py       prediction contract and demo predictor
+    evaluation.py     MAE, +/-0.50 D accuracy, Pearson, and Bland-Altman metrics
     pipeline.py       E-Eye Phase 2 to Phase 8 processing
     lpw_transfer.py   LPW transfer-preprocessing pipeline
+    low_shot.py       supplementary low-shot regression benchmark
     visualization.py  visual pupil-detection preview
     cli.py            command line interface
 
@@ -225,6 +230,8 @@ Use this only when the session has true E-Eye values:
 
 - `video.mp4`
 - `distance.csv`
+- `subject_id`
+- `eye_side`
 - `sphere`
 - `cylinder`
 
@@ -236,12 +243,14 @@ python -m eeye_pipeline.cli process-session `
   --session-dir data/processed/sessions/session_001 `
   --output-root data/processed/dataset `
   --instance-id 001 `
+  --subject-id S001 `
+  --eye-side right `
   --sphere -2.50 `
   --cylinder -0.75 `
   --blur-threshold 100
 ```
 
-This is the path for the final supervised E-Eye regression dataset.
+This is the path for the final supervised E-Eye regression dataset. The metadata row uses `distance_cm`, not a generic `distance` column. `subject_id` supports subject-level splitting, which helps prevent the same participant from appearing in both support/training and query/test sets. `eye_side` separates left-eye and right-eye records for the same participant.
 
 ## Run A Low-Shot Regression Benchmark
 
@@ -278,6 +287,8 @@ data/processed/low_shot_report/
 Use this as a supplementary feasibility benchmark only. It does not train a
 full meta-learning model, and it must not use LPW as supervised refractive-error
 data because LPW has no `sphere` or `cylinder` labels.
+
+Low-shot metadata requires `subject_id` so support/query sampling can avoid subject leakage. It also prefers `distance_cm` for the structured distance feature.
 
 ## Create A Visual Detection Preview
 
@@ -354,10 +365,15 @@ Implemented:
 - uniform T = 10 sampling
 - structured feature extraction
 - metadata generation
+- metadata schema validation for LPW transfer, supervised E-Eye, low-shot, and model-training data
 - CNN-ready dataset creation
 - LPW transfer-preprocessing path
 - visual detection preview frames and MP4
 - supplementary low-shot regression benchmark for labeled E-Eye tensors
+- hardware presentation simulator
+- local Flask-style interface demo
+- modeling contract with demo predictor
+- evaluation metrics for MAE, +/-0.50 D accuracy, Pearson correlation, and Bland-Altman analysis
 
 Not implemented yet:
 
@@ -366,6 +382,6 @@ Not implemented yet:
 - late fusion model
 - full CNN/MLP training loop
 - full meta-learning system
-- Flask deployment
+- production Raspberry Pi Flask deployment
 
 Those parts come after the dataset generation pipeline is stable.

@@ -110,6 +110,8 @@ def process_session(
     session_dir: Path | str,
     output_root: Path | str,
     instance_id: str,
+    subject_id: str,
+    eye_side: str,
     sphere: float,
     cylinder: float,
     sample_count: int = 10,
@@ -193,6 +195,8 @@ def process_session(
     metadata_path = append_metadata_row(
         output_root / "metadata.csv",
         instance_id=instance_id,
+        subject_id=subject_id,
+        eye_side=eye_side,
         sphere=sphere,
         cylinder=cylinder,
         features=features,

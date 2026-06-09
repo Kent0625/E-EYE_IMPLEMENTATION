@@ -8,10 +8,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from eeye_pipeline.schema import validate_low_shot_metadata
+
 
 REFRACTIVE_GROUPS = ("myopia", "emmetropia", "hyperopia")
 STRUCTURED_FEATURE_COLUMNS = (
-    "distance",
+    "distance_cm",
     "mean_pupil",
     "var_pupil",
     "mean_brightness",
@@ -82,10 +84,7 @@ def load_low_shot_instances(
     dataset_root = Path(dataset_root)
     metadata_path = Path(metadata_path)
     metadata = pd.read_csv(metadata_path, dtype={"instance_id": str, "subject_id": str})
-    required = {"instance_id", "sphere", "cylinder"}
-    missing = required - set(metadata.columns)
-    if missing:
-        raise ValueError(f"metadata.csv is missing required columns: {sorted(missing)}")
+    validate_low_shot_metadata(metadata)
 
     instances: list[LowShotInstance] = []
     for _, row in metadata.iterrows():
@@ -94,11 +93,7 @@ def load_low_shot_instances(
         tensor = np.load(tensor_path)
         sphere = float(row["sphere"])
         cylinder = float(row["cylinder"])
-        subject_id = (
-            str(row["subject_id"])
-            if "subject_id" in metadata.columns and not pd.isna(row["subject_id"])
-            else instance_id
-        )
+        subject_id = str(row["subject_id"])
         instances.append(
             LowShotInstance(
                 instance_id=instance_id,
@@ -230,6 +225,8 @@ def _row_float(
     default: float,
 ) -> float:
     value = row.get(key, default)
+    if key == "distance_cm" and (pd.isna(value) or key not in row):
+        value = row.get("distance", default)
     if pd.isna(value):
         return float(default)
     return float(value)

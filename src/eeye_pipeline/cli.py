@@ -65,6 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
     process.add_argument("--session-dir", type=Path, required=True)
     process.add_argument("--output-root", type=Path, default=Path("data/processed/dataset"))
     process.add_argument("--instance-id", required=True)
+    process.add_argument("--subject-id", required=True)
+    process.add_argument("--eye-side", choices=["left", "right"], required=True)
     process.add_argument("--sphere", type=float, required=True)
     process.add_argument("--cylinder", type=float, required=True)
     process.add_argument("--sample-count", type=int, default=10)
@@ -143,6 +145,8 @@ def handle_process_session(args: argparse.Namespace) -> dict[str, object]:
         session_dir=args.session_dir,
         output_root=args.output_root,
         instance_id=args.instance_id,
+        subject_id=args.subject_id,
+        eye_side=args.eye_side,
         sphere=args.sphere,
         cylinder=args.cylinder,
         sample_count=args.sample_count,

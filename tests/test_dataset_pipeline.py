@@ -167,6 +167,8 @@ def test_process_session_creates_phase_2_to_8_outputs(tmp_path):
         session_dir=session_dir,
         output_root=tmp_path / "dataset",
         instance_id="001",
+        subject_id="S001",
+        eye_side="right",
         sphere=-2.50,
         cylinder=-0.75,
         sample_count=10,
@@ -184,8 +186,11 @@ def test_process_session_creates_phase_2_to_8_outputs(tmp_path):
     assert (session_dir / "selected_frames.csv").exists()
     assert (tmp_path / "dataset" / "instance_001" / "frames.npy").exists()
     assert metadata.loc[0, "instance_id"] == "001"
+    assert metadata.loc[0, "subject_id"] == "S001"
+    assert metadata.loc[0, "eye_side"] == "right"
     assert metadata.loc[0, "sphere"] == -2.50
     assert metadata.loc[0, "cylinder"] == -0.75
-    assert metadata.loc[0, "distance"] == pytest.approx(12.1)
+    assert metadata.loc[0, "distance_cm"] == pytest.approx(12.1)
+    assert "distance" not in metadata.columns
     assert metadata.loc[0, "mean_pupil"] > 0
     assert metadata.loc[0, "mean_brightness"] > 0
